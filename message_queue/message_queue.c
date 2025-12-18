@@ -15,6 +15,44 @@ A message queue is an IPC mechanism that allows
 processes to exchange messages in the form of
 structured data through the kernel.
 
+SYNTAX:
+key_t ftok(const char *pathname, int proj_id);
+
+int msgget(key_t key, int msgflg);
+
+int msgsnd(int msgid, const void *msgp, size_t msgsz, int msgflg);
+
+ssize_t msgrcv(int msgid, void *msgp, size_t msgsz, long msgtyp, int msgflg);
+
+SYNTAX EXPLANATION (WITH PARAMETERS):
+
+ftok(const char *pathname, int proj_id)
+- pathname : Existing file path used to generate key
+- proj_id  : Project identifier (any integer)
+- Purpose  : Generates a unique IPC key
+
+msgget(key_t key, int msgflg)
+- key     : Unique key generated using ftok()
+- msgflg  : Permissions + flags
+            IPC_CREAT → create queue if it does not exist
+            0666      → read/write permissions
+- Purpose : Creates or accesses a message queue
+
+msgsnd(int msgid, const void *msgp, size_t msgsz, int msgflg)
+- msgid  : Message queue identifier
+- msgp   : Pointer to message structure
+- msgsz  : Size of message data (excluding msg_type)
+- msgflg : Flags (0 for default blocking)
+- Purpose: Sends a message to the queue
+
+msgrcv(int msgid, void *msgp, size_t msgsz, long msgtyp, int msgflg)
+- msgid  : Message queue identifier
+- msgp   : Pointer to message structure
+- msgsz  : Size of message data to receive
+- msgtyp : Message type to receive
+- msgflg : Flags (0 for blocking receive)
+- Purpose: Receives a message from the queue
+
 KEY POINTS:
 - Message queues allow unrelated processes to communicate
 - Messages are stored in kernel space

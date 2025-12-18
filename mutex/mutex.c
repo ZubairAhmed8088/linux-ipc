@@ -15,9 +15,41 @@ A mutex (Mutual Exclusion) is a synchronization
 mechanism that allows only ONE thread to
 access a shared resource at a time.
 
+SYNTAX:
+int pthread_mutex_init(pthread_mutex_t *mutex,
+                       const pthread_mutexattr_t *attr);
+
+int pthread_mutex_lock(pthread_mutex_t *mutex);
+
+int pthread_mutex_unlock(pthread_mutex_t *mutex);
+
+int pthread_mutex_destroy(pthread_mutex_t *mutex);
+
+SYNTAX EXPLANATION (WITH PARAMETERS):
+
+pthread_mutex_init(pthread_mutex_t *mutex,
+                   const pthread_mutexattr_t *attr)
+- mutex : Pointer to mutex variable
+- attr  : Mutex attributes (NULL for default)
+- Purpose: Initializes a mutex before use
+
+pthread_mutex_lock(pthread_mutex_t *mutex)
+- mutex : Pointer to initialized mutex
+- Purpose: Locks the mutex
+           If already locked, thread waits
+
+pthread_mutex_unlock(pthread_mutex_t *mutex)
+- mutex : Pointer to locked mutex
+- Purpose: Unlocks the mutex
+           Allows another thread to enter
+
+pthread_mutex_destroy(pthread_mutex_t *mutex)
+- mutex : Pointer to mutex
+- Purpose: Releases resources used by mutex
+
 KEY POINTS:
 - Mutex provides mutual exclusion
-- Only one thread can hold a mutex at a time
+- Only one thread can hold mutex at a time
 - Used mainly with threads
 - Prevents race conditions
 - Simpler than semaphore for single resource

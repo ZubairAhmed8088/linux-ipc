@@ -15,9 +15,42 @@ A semaphore is a synchronization mechanism used
 to control access to a shared resource by
 multiple processes or threads.
 
+SYNTAX:
+int sem_init(sem_t *sem, int pshared, unsigned int value);
+
+int sem_wait(sem_t *sem);
+
+int sem_post(sem_t *sem);
+
+int sem_destroy(sem_t *sem);
+
+SYNTAX EXPLANATION (WITH PARAMETERS):
+
+sem_init(sem_t *sem, int pshared, unsigned int value)
+- sem     : Pointer to semaphore variable
+- pshared : 0 → semaphore shared between threads
+            1 → semaphore shared between processes
+- value   : Initial value of semaphore
+- Purpose : Initializes semaphore before use
+
+sem_wait(sem_t *sem)
+- sem     : Pointer to initialized semaphore
+- Purpose : Decrements semaphore value
+            If value is 0, calling thread blocks
+            until semaphore becomes available
+
+sem_post(sem_t *sem)
+- sem     : Pointer to semaphore
+- Purpose : Increments semaphore value
+            Wakes up waiting thread/process
+
+sem_destroy(sem_t *sem)
+- sem     : Pointer to semaphore
+- Purpose : Destroys semaphore and releases resources
+
 KEY POINTS:
 - Semaphore is used for synchronization
-- It controls access to critical section
+- Controls access to critical section
 - Can be binary or counting semaphore
 - Prevents race conditions
 - Works with processes or threads
@@ -28,9 +61,9 @@ WHY SEMAPHORE?
 - Coordinate multiple executions
 
 IMPORTANT APIs:
-sem_init()  -> Initialize semaphore
-sem_wait()  -> Lock / wait
-sem_post()  -> Unlock / signal
+sem_init()    -> Initialize semaphore
+sem_wait()    -> Lock / wait
+sem_post()    -> Unlock / signal
 sem_destroy() -> Destroy semaphore
 
 WHAT THIS PROGRAM DOES (STEP BY STEP):
@@ -79,15 +112,13 @@ void* thread_func(void* arg)
     STEP 1: Wait (lock semaphore)
     -----------------------------
     If semaphore value is 0, thread waits.
-    If value is >0, it decrements and enters.
     */
     sem_wait(&sem);
 
     /*
     STEP 2: Critical section
     ------------------------
-    Only ONE thread can execute this block
-    at a time.
+    Only allowed threads can enter here.
     */
     shared++;
     printf("Thread %ld entered critical section, shared = %d\n",
@@ -98,8 +129,7 @@ void* thread_func(void* arg)
     /*
     STEP 3: Post (unlock semaphore)
     --------------------------------
-    Increments semaphore value and allows
-    another thread to enter.
+    Allows another waiting thread to proceed.
     */
     sem_post(&sem);
 
@@ -126,8 +156,6 @@ int main()
     /*
     STEP 2: Create threads
     ----------------------
-    Both threads will try to access
-    shared resource.
     */
     pthread_create(&t1, NULL, thread_func, (void*)1);
     pthread_create(&t2, NULL, thread_func, (void*)2);

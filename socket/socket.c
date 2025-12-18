@@ -15,27 +15,97 @@ A socket is an IPC mechanism that allows
 processes to communicate with each other
 either on the same machine or over a network.
 
+SYNTAX:
+int socket(int domain, int type, int protocol);
+
+int bind(int sockfd, const struct sockaddr *addr, socklen_t addrlen);
+
+int listen(int sockfd, int backlog);
+
+int accept(int sockfd, struct sockaddr *addr, socklen_t *addrlen);
+
+int connect(int sockfd, const struct sockaddr *addr, socklen_t addrlen);
+
+ssize_t send(int sockfd, const void *buf, size_t len, int flags);
+
+ssize_t recv(int sockfd, void *buf, size_t len, int flags);
+
+int close(int fd);
+
+SYNTAX EXPLANATION (WITH PARAMETERS):
+
+socket(int domain, int type, int protocol)
+- domain   : Communication domain
+             AF_UNIX → Local (same machine)
+             AF_INET → Network (IPv4)
+- type     : Socket type
+             SOCK_STREAM → TCP (reliable)
+             SOCK_DGRAM  → UDP
+- protocol : Protocol (0 selects default)
+- Purpose  : Creates a socket endpoint
+
+bind(int sockfd, const struct sockaddr *addr, socklen_t addrlen)
+- sockfd  : Socket file descriptor
+- addr    : Address structure (IP/port or socket path)
+- addrlen : Size of address structure
+- Purpose : Assigns address to socket
+
+listen(int sockfd, int backlog)
+- sockfd  : Bound socket descriptor
+- backlog : Maximum pending connections
+- Purpose : Marks socket as passive (server)
+
+accept(int sockfd, struct sockaddr *addr, socklen_t *addrlen)
+- sockfd  : Listening socket
+- addr    : Client address (optional)
+- addrlen : Size of client address
+- Purpose : Accepts incoming client connection
+
+connect(int sockfd, const struct sockaddr *addr, socklen_t addrlen)
+- sockfd  : Client socket descriptor
+- addr    : Server address
+- addrlen : Size of address
+- Purpose : Connects client to server
+
+send(int sockfd, const void *buf, size_t len, int flags)
+- sockfd : Connected socket descriptor
+- buf    : Data to send
+- len    : Number of bytes to send
+- flags  : Options (0 for default)
+- Purpose: Sends data through socket
+
+recv(int sockfd, void *buf, size_t len, int flags)
+- sockfd : Connected socket descriptor
+- buf    : Buffer to store received data
+- len    : Maximum bytes to receive
+- flags  : Options (0 for default)
+- Purpose: Receives data from socket
+
+close(int fd)
+- fd : Socket file descriptor
+- Purpose : Closes socket connection
+
 KEY POINTS:
 - Socket supports bidirectional communication
 - Works between unrelated processes
-- Can be local (same system) or network-based
+- Can be local or network-based
 - Uses client-server model
-- Reliable communication using TCP
+- Supports full-duplex communication
 
 WHY SOCKET?
-- Client-server communication
-- Network applications
-- Full-duplex data exchange
+- Client-server applications
+- Network communication
+- Reliable and flexible IPC
 
 IMPORTANT APIs:
-socket()   -> Create socket
-bind()     -> Bind socket to address
-listen()   -> Listen for connections
-accept()   -> Accept client connection
-connect()  -> Connect to server
-send()     -> Send data
-recv()     -> Receive data
-close()    -> Close socket
+socket()  -> Create socket
+bind()    -> Bind address
+listen()  -> Listen for connections
+accept()  -> Accept connection
+connect() -> Connect to server
+send()    -> Send data
+recv()    -> Receive data
+close()   -> Close socket
 
 WHAT THIS PROGRAM DOES (STEP BY STEP):
 
@@ -72,10 +142,10 @@ Run this program in TWO terminals.
 */
 
 #include <stdio.h>          // For printf()
-#include <string.h>         // For strlen(), strcpy()
+#include <string.h>         // For strcpy(), strlen()
 #include <unistd.h>         // For close()
 #include <sys/socket.h>     // For socket APIs
-#include <sys/un.h>         // For UNIX domain socket
+#include <sys/un.h>         // For UNIX domain sockets
 
 #define SOCKET_PATH "/tmp/my_socket"
 
@@ -105,8 +175,6 @@ int main()
     /*
     STEP 1: Create socket
     ---------------------
-    AF_UNIX -> Local IPC
-    SOCK_STREAM -> Reliable, connection-oriented
     */
     sockfd = socket(AF_UNIX, SOCK_STREAM, 0);
 
@@ -119,11 +187,12 @@ int main()
     */
     if (choice == 1)
     {
+        unlink(SOCKET_PATH);
+
         /*
         STEP 2 (Server): Bind socket
         -----------------------------
         */
-        unlink(SOCKET_PATH);
         bind(sockfd, (struct sockaddr *)&addr, sizeof(addr));
 
         /*
@@ -195,7 +264,7 @@ SHORT NOTES – QUICK REVISION
 
 1. Socket enables full-duplex communication
 2. Works between unrelated processes
-3. Client-server communication model
+3. Uses client-server model
 4. socket() creates communication endpoint
 5. bind() assigns address
 6. listen() waits for connections

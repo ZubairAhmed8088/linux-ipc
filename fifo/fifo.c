@@ -15,6 +15,41 @@ A FIFO (First In First Out), also called a Named Pipe,
 is an IPC mechanism that allows unrelated processes
 to communicate using a special file.
 
+SYNTAX:
+mkfifo(const char *pathname, mode_t mode);
+
+open(const char *pathname, int flags);
+
+read(int fd, void *buffer, size_t size);
+
+write(int fd, const void *buffer, size_t size);
+
+SYNTAX EXPLANATION (WITH PARAMETERS):
+
+mkfifo(const char *pathname, mode_t mode)
+- pathname : Name/path of the FIFO file to be created
+- mode     : Permissions for FIFO (e.g., 0666 for read/write)
+- Purpose  : Creates a FIFO special file in the filesystem
+
+open(const char *pathname, int flags)
+- pathname : FIFO file name
+- flags    : Mode of opening
+             O_RDONLY → open FIFO for reading
+             O_WRONLY → open FIFO for writing
+- Purpose  : Opens FIFO for read or write operation
+
+read(int fd, void *buffer, size_t size)
+- fd       : File descriptor of opened FIFO
+- buffer  : Memory location where read data is stored
+- size    : Maximum number of bytes to read
+- Purpose  : Reads data from FIFO into buffer
+
+write(int fd, const void *buffer, size_t size)
+- fd       : File descriptor of opened FIFO
+- buffer  : Data to be written into FIFO
+- size    : Number of bytes to write
+- Purpose  : Writes data into FIFO
+
 KEY POINTS:
 - FIFO allows communication between unrelated processes
 - FIFO exists as a file in the filesystem

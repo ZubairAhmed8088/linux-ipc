@@ -11,19 +11,48 @@ THIS PROGRAM DEMONSTRATES:
 5. How a process waits for signals using pause()
 
 DEFINITION:
-A signal is an asynchronous software interrupt sent to a process
-to notify it that a specific event has occurred.
+A signal is an asynchronous software interrupt sent
+to a process to notify it that a specific event
+has occurred.
+
+SYNTAX:
+void (*signal(int signum, void (*handler)(int)))(int);
+
+int kill(pid_t pid, int sig);
+
+int raise(int sig);
+
+int pause(void);
+
+SYNTAX EXPLANATION (WITH PARAMETERS):
+
+signal(int signum, void (*handler)(int))
+- signum  : Signal number to handle (e.g., SIGUSR1, SIGINT)
+- handler : Function to execute when signal is received
+- Purpose : Registers a signal handler for a signal
+
+kill(pid_t pid, int sig)
+- pid : Process ID to which signal is sent
+- sig : Signal number to send
+- Purpose : Sends a signal to another process
+
+raise(int sig)
+- sig : Signal number
+- Purpose : Sends a signal to the calling process itself
+
+pause(void)
+- Purpose : Suspends the process until any signal is received
 
 KEY POINTS:
-- Signals are NOT used to transfer data
-- Signals are used only for notification
-- Signals can arrive at any time (asynchronous)
-- Each signal has a unique signal number
+- Signals are asynchronous
+- Used only for notification (not data transfer)
+- Can interrupt normal program flow
+- Each signal has a unique number
 
 COMMON SIGNALS:
 SIGINT   -> Interrupt from keyboard (Ctrl + C)
 SIGTERM  -> Graceful termination request
-SIGKILL  -> Force kill (cannot be handled or ignored)
+SIGKILL  -> Force kill (cannot be handled)
 SIGUSR1  -> User-defined signal
 SIGUSR2  -> User-defined signal
 
@@ -34,74 +63,60 @@ WHY SIGNALS?
 - Communication between parent & child
 
 IMPORTANT APIs:
-signal()  -> Register signal handler
-kill()    -> Send signal to another process
-raise()   -> Send signal to same process
-pause()   -> Wait until a signal arrives
+signal() -> Register signal handler
+kill()   -> Send signal to another process
+raise()  -> Send signal to same process
+pause()  -> Wait until a signal arrives
 
 WHAT THIS PROGRAM DOES (STEP BY STEP):
 
 MAIN FUNCTION FLOW:
-STEP 1: Registers a signal handler for SIGUSR1  
-STEP 2: Prints the Process ID (PID)  
-STEP 3: Enters an infinite loop  
-STEP 4: Calls pause() and waits for a signal  
+STEP 1: Registers a signal handler for SIGUSR1
+STEP 2: Prints the Process ID (PID)
+STEP 3: Enters an infinite loop
+STEP 4: Calls pause() and waits for a signal
 
 SIGNAL HANDLER FLOW:
-STEP 1: Starts executing when SIGUSR1 is received  
-STEP 2: Checks which signal was received  
-STEP 3: Returns control back to the main program  
+STEP 1: Starts executing when SIGUSR1 is received
+STEP 2: Prints the received signal number
+STEP 3: Returns control back to main program
 
 EXPECTED OUTPUT (WHEN PROGRAM IS RUN):
 
-1. When the program starts, it prints:
-   Process ID (PID): <some_number>
+1. Program prints:
+   Process ID (PID): <number>
    Waiting for SIGUSR1 signal...
 
-2. The program then waits and shows no output.
-
-3. When SIGUSR1 is sent using:
+2. When signal is sent using:
    kill -SIGUSR1 <PID>
 
-4. The output will be:
+3. Output will be:
    Signal received: 10
    SIGUSR1: User-defined signal handled successfully
-
-5. After printing this, the program continues
-   waiting for the next signal.
 
 =================================================================
 */
 
-#include <stdio.h>      // Used for printing messages on screen
-#include <unistd.h>     // Used for getpid() and pause()
-#include <signal.h>     // Used for signal handling functions
+#include <stdio.h>      // For printf()
+#include <unistd.h>     // For getpid(), pause()
+#include <signal.h>     // For signal handling
 
 /*
 -----------------------------------------------------------------
 SIGNAL HANDLER FUNCTION
 -----------------------------------------------------------------
-Think of this function as:
-"What should the process do WHEN a signal comes?"
-
-IMPORTANT:
-- This function is NOT called from main()
-- The operating system calls it automatically
+This function is automatically called by the OS
+when the registered signal is received.
 */
 void signal_handler(int signum)
 {
     /*
-    STEP 1:
-    This function starts executing as soon as
-    the process receives a signal.
+    STEP 1: Handler starts execution
     */
-
     printf("\nSignal received: %d\n", signum);
 
     /*
-    STEP 2:
-    Check which signal was received.
-    Here, we are only interested in SIGUSR1.
+    STEP 2: Check which signal was received
     */
     if (signum == SIGUSR1)
     {
@@ -109,9 +124,7 @@ void signal_handler(int signum)
     }
 
     /*
-    STEP 3:
-    After this function finishes,
-    control goes back to the main program.
+    STEP 3: Return control back to main()
     */
 }
 
@@ -119,52 +132,30 @@ void signal_handler(int signum)
 -----------------------------------------------------------------
 MAIN FUNCTION
 -----------------------------------------------------------------
-This is where the program starts running.
-
-We will do things in very small steps.
+Program execution starts here.
 */
 int main()
 {
     /*
     STEP 1: Register signal handler
-    --------------------------------
-    We tell the OS:
-    "If this process receives SIGUSR1,
-     call signal_handler() for me."
+    -------------------------------
     */
     signal(SIGUSR1, signal_handler);
 
     /*
-    STEP 2: Print Process ID (PID)
-    ------------------------------
-    Every running program has a unique PID.
-    Another process uses this PID to send a signal.
+    STEP 2: Print process ID
+    -----------------------
     */
     printf("Process ID (PID): %d\n", getpid());
     printf("Waiting for SIGUSR1 signal...\n");
 
     /*
     STEP 3: Wait for signal
-    -----------------------
-    The process now does NOTHING.
-    It simply waits.
-
-    pause():
-    - Stops execution
-    - Uses no CPU
-    - Wakes up only when a signal arrives
+    ----------------------
     */
     while (1)
     {
-        pause();   // Program sleeps here until signal is received
-
-        /*
-        STEP 4:
-        When a signal arrives:
-        - pause() returns
-        - signal_handler() runs
-        - After handler finishes, loop continues
-        */
+        pause();   // Sleep until a signal arrives
     }
 
     return 0;
@@ -185,14 +176,14 @@ SHORT NOTES – QUICK REVISION
 8. Used in process control and daemons
 
 DEFINITION (IN SIMPLE WORDS):
-A signal is a way for the operating system or another process
-to inform a running process that something has happened and
-an action is required.
+A signal is a way for the operating system or
+another process to inform a running process
+that something has happened.
 
 REAL-TIME EXAMPLES:
-- Ctrl+C generates SIGINT
-- kill command sends SIGTERM
-- Parent process signaling child
+- Ctrl+C stopping a program
+- kill command terminating process
+- Parent notifying child process
 - Daemon shutdown handling
 
 =================================================================
